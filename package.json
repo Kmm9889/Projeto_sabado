@@ -1,0 +1,23 @@
+{
+  "name": "instituto-cafe-solidario",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicação integrada: Instituto IA (portal), ArquiDesign e ArquiBuild.",
+  "type": "module",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:portal": "node scripts/dev.mjs --only=portal",
+    "dev:arqui-design": "node scripts/dev.mjs --only=design",
+    "dev:arqui-build": "node scripts/dev.mjs --only=build",
+    "dev:arqui-build-desktop": "node scripts/run-desktop.mjs",
+    "setup": "node scripts/dev.mjs --setup",
+    "setup:python": "node scripts/setup-python.mjs",
+    "setup:supabase": "node scripts/supabase-setup.mjs"
+  },
+  "devDependencies": {
+    "pg": "^8.13.1"
+  }
+}
