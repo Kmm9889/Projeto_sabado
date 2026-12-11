@@ -1,0 +1,21 @@
+{
+  "name": "Visual AI — Reconhecimento inteligente de objetos",
+  "short_name": "Visual AI",
+  "description": "Reconhecimento de objetos em tempo real com a câmera e análise detalhada por inteligência artificial.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#05070D",
+  "theme_color": "#05070D",
+  "categories": ["utilities", "productivity", "education"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

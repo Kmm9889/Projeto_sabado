@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Projetos exibidos no site.
  *
  * Para adicionar ou editar um projeto, altere apenas o array `projects`.
@@ -20,10 +20,10 @@ export const projects = [
   {
     id: 1,
     name: 'Vision IA',
-    description: 'Inteligência visual com webcam, Python e OpenCV. Projeto em desenvolvimento pela equipe.',
+    description: 'Reconhecimento de objetos em tempo real com câmera, detecção local (MediaPipe) e análise por IA no servidor.',
     image: '',
-    status: 'Em desenvolvimento',
-    url: '',
+    status: 'Integrado',
+    url: 'http://localhost:5175',
     art: 'wave',
     icon: 'scan-face',
   },

@@ -1,0 +1,31 @@
+.app-busy {
+  position: fixed;
+  right: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  z-index: 250;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 15px;
+  border: 1px solid rgba(0, 168, 255, 0.24);
+  border-radius: 13px;
+  background: rgba(7, 14, 26, 0.94);
+  color: var(--text-soft);
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.9);
+  font-size: 11.5px;
+  backdrop-filter: blur(16px);
+  animation: fade-up 220ms ease both;
+}
+
+.app-busy .spinner {
+  color: var(--cyan-bright);
+}
+
+@media (max-width: 640px) {
+  .app-busy {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: 12px;
+    justify-content: center;
+  }
+}

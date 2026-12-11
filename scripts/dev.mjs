@@ -33,6 +33,7 @@ const COLORS = {
   portal: '\x1b[36m',
   design: '\x1b[35m',
   build: '\x1b[33m',
+  vision: '\x1b[36m',
   shared: '\x1b[34m',
   python: '\x1b[32m',
   system: '\x1b[90m',
@@ -54,6 +55,11 @@ const PROJECTS = {
     label: 'ArquiBuild',
     dir: 'apps/arqui-build/web',
     url: 'http://localhost:5174',
+  },
+  vision: {
+    label: 'Vision IA',
+    dir: 'apps/vision-ia',
+    url: 'http://localhost:5175',
   },
 };
 
@@ -215,16 +221,17 @@ async function main() {
   if (!ensureNodeDependencies('portal')) return shutdown(1);
   if (!ensureNodeDependencies('design')) return shutdown(1);
   if (!ensureNodeDependencies('build')) return shutdown(1);
+  if (!ensureNodeDependencies('vision')) return shutdown(1);
 
   if (setupOnly) {
     log('system', 'dependências instaladas. Rode "npm run dev" para iniciar tudo.');
     return shutdown(0);
   }
 
-  const targets = only ? [only] : ['portal', 'design', 'build'];
+  const targets = only ? [only] : ['portal', 'design', 'build', 'vision'];
   for (const key of targets) {
     if (!PROJECTS[key]) {
-      log('system', `projeto desconhecido: ${key}. Use portal, design ou build.`);
+      log('system', `projeto desconhecido: ${key}. Use portal, design, build ou vision.`);
       return shutdown(1);
     }
   }
@@ -235,6 +242,10 @@ async function main() {
   if (needsShared) ports.push(['API compartilhada', 3001]);
   if (targets.includes('design')) ports.push(['ArquiDesign', 5173]);
   if (targets.includes('build')) ports.push(['ArquiBuild', 5174]);
+  if (targets.includes('vision')) {
+    ports.push(['Vision IA', 5175]);
+    ports.push(['Vision IA API', 8787]);
+  }
 
   for (const [label, port] of ports) {
     if (!(await assertPortFree(label, port))) return shutdown(1);
@@ -279,6 +290,24 @@ async function main() {
     });
   }
 
+  if (targets.includes('vision')) {
+    const viteBin = findViteBin('vision');
+    if (!existsSync(viteBin)) {
+      log('system', 'Vite do Vision IA não encontrado. Rode "npm run setup".');
+      return shutdown(1);
+    }
+    // Frontend Vite (porta 5175) com proxy /api -> backend local.
+    startProcess('vision', process.execPath, [viteBin, '--port', '5175', '--strictPort', '--host', '127.0.0.1'], {
+      cwd: path.join(repoRoot, PROJECTS.vision.dir),
+      env: { API_PROXY_TARGET: 'http://127.0.0.1:8787' },
+    });
+    // Backend Express/IA (porta 8787).
+    startProcess('vision-api', process.execPath, ['node_modules/tsx/dist/cli.mjs', 'watch', 'server/index.ts'], {
+      cwd: path.join(repoRoot, PROJECTS.vision.dir),
+      env: { PORT: '8787', HOST: '127.0.0.1' },
+    });
+  }
+
   // A API Python é um fallback opcional do ArquiDesign: o frontend detecta
   // as mãos no navegador via MediaPipe e continua funcionando sem ela.
   if (targets.includes('design')) {
@@ -298,6 +327,13 @@ async function main() {
     log('portal', 'não respondeu em http://localhost:3000. Verifique os logs acima.');
   }
 
+  if (targets.includes('vision')) {
+    const visionReady = await waitForHttp('http://127.0.0.1:5175');
+    if (!visionReady) {
+      log('vision', 'não respondeu em http://localhost:5175. Verifique os logs acima.');
+    }
+  }
+
   if (needsShared) {
     const sharedReady = await waitForHttp('http://127.0.0.1:3001/api/health');
     if (!sharedReady) {
@@ -312,7 +348,7 @@ async function main() {
   if (targets.includes('design')) console.log('  ArquiDesign           : http://localhost:5173');
   if (targets.includes('build')) console.log('  ArquiBuild            : http://localhost:5174');
   if (needsShared) console.log('  API compartilhada     : http://localhost:3001 (formas ArquiDesign -> ArquiBuild)');
-  console.log('  Vision IA             : aguardando código do projeto');
+  if (targets.includes('vision')) console.log('  Vision IA             : http://localhost:5175');
   console.log('');
   console.log('  Pressione Ctrl+C para encerrar tudo.');
   console.log('');

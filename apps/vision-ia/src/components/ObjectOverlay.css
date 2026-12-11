@@ -1,0 +1,8 @@
+.object-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
